@@ -1,9 +1,13 @@
 import matplotlib.pyplot as plt
+import warnings
+from sklearn.exceptions import ConvergenceWarning
 from sklearn.datasets import fetch_openml
 from sklearn.model_selection import train_test_split
 from sklearn.neural_network import MLPClassifier
 from sklearn.metrics import accuracy_score, confusion_matrix, ConfusionMatrixDisplay
 
+# Ocultar advertencias de convergencia
+warnings.filterwarnings("ignore", category=ConvergenceWarning)
 # 1. Cargar dataset MNIST
 print("Cargando dataset MNIST...")
 X, y = fetch_openml('mnist_784', version=1, return_X_y=True, as_frame=False)
@@ -12,6 +16,34 @@ X = X / 255.0  # Normalizar valores de píxeles
 # 2. Dividir en entrenamiento y prueba
 print("Dividiendo datos en entrenamiento y prueba...")
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+print("\n=== PRUEBA DE CONFIGURACIONES ===")
+
+configuraciones = [
+    (50, 10),
+    (75, 15),
+    (100, 20)
+]
+
+print("Capas\tIteraciones\tNeuronas\tPrecisión")
+
+for neuronas, iteraciones in configuraciones:
+
+    modelo = MLPClassifier(
+        hidden_layer_sizes=(neuronas,),
+        max_iter=iteraciones,
+        solver='sgd',
+        learning_rate_init=0.1,
+        random_state=1
+    )
+
+    modelo.fit(X_train, y_train)
+
+    y_pred = modelo.predict(X_test)
+
+    precision = accuracy_score(y_test, y_pred)
+
+    print(f"1\t{iteraciones}\t\t{neuronas}\t\t{precision:.4f}")
 
 # 3. Crear red neuronal
 print("Creando modelo de red neuronal...")
